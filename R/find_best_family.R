@@ -67,7 +67,7 @@ find_best_family <- function(
     data = NULL,
     family = NULL,
     ic = c("AIC", "BIC"),
-    verbose = TRUE,
+    verbose = FALSE,
     ...
 ) {
 

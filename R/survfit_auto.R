@@ -100,7 +100,7 @@ autoSurv <- function(time = time ~ 1 | 1,
                      data,
                      family      = NULL,
                      ic            = c("AIC", "BIC"),
-                     verbose       = TRUE,
+                     verbose       = FALSE,
                      ...) {
 
   ic <- match.arg(ic)
