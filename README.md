@@ -1,5 +1,5 @@
 # easySurv
-`easySurv` provides a user-friendly interface for flexible parametric survival modelling with right-censored data, building on `gamlss2`.
+`easySurv` facilitates flexible and user-friendly parametric survival modelling with right-censored data, building on `gamlss2`.
 
 ## Installation
 
