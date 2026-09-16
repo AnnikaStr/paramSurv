@@ -3,9 +3,14 @@
 
 ## Installation
 
-The development version of `easySurv` can be installed from GitHub:
+The development version can be installed from GitHub:
 
 ```r
+install.packages(c("usethis", "gitcreds", "remotes"))
+
+usethis::create_github_token()
+gitcreds::gitcreds_set()
+
 remotes::install_github("AnnikaStr/easySurv")
 ```
 
