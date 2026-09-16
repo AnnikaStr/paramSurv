@@ -199,7 +199,7 @@ autoSurv <- function(time = time ~ 1 | 1,
         ))
       }
 
-      # Convert readable names to internal gamlss family codes
+      # Convert readable names to public family codes
       family <- ifelse(
         family %in% family_names,
         family_codes[match(family, family_names)],
@@ -223,57 +223,99 @@ autoSurv <- function(time = time ~ 1 | 1,
 
   ic_table <- NULL
   ic_table_attr <- NULL
-  best_ic  <- NA_real_
+  best_ic <- NA_real_
 
   if (single_family) {
-    # family given directly, fit immediately, no selection step
-    best_string <- unlist(families_list, use.names = FALSE)
-    best_name   <- names(families_list)
-    if (verbose) message(sprintf(
-      "\nStep 2: Using specified family: %s (%s).", best_name, best_string
-    ))
+
+    # Family given directly, fit immediately, no selection step
+    best_string <- unlist(
+      families_list,
+      use.names = FALSE
+    )
+
+    best_name <- names(families_list)
+
+    if (verbose) {
+      message(sprintf(
+        "\nStep 2: Using specified family: %s (%s).",
+        best_name,
+        best_string
+      ))
+    }
 
   } else {
-    # auto-select via find_family() using the FULL formula (mu + sigma covariates)
 
-    if (verbose) message(sprintf(
-      "\n%s",
-      if (is.null(families_list))
-        "Step 2: No family specified - testing all available survival families."
-      else
-        paste0("Step 2: Testing specified family: ",
-               paste(unlist(families_list), collapse = ", "), ".")
-    ))
-    if (verbose) message("Step 3: Finding best distribution")
+    # Auto-select via find_best_family() using the FULL formula
+    # (mu + sigma covariates)
 
-    full_selection_formula <- as.formula(
-      paste0(lhs, " ~ ", rhs_mu, " | ", rhs_sigma)
+    if (verbose) {
+      message(sprintf(
+        "\n%s",
+        if (is.null(families_list)) {
+          "Step 2: No family specified - testing all available survival families."
+        } else {
+          paste0(
+            "Step 2: Testing specified family: ",
+            paste(unlist(families_list), collapse = ", "),
+            "."
+          )
+        }
+      ))
+    }
+
+    if (verbose) {
+      message("Step 3: Finding best distribution")
+    }
+
+    full_selection_formula <- stats::as.formula(
+      paste0(
+        lhs,
+        " ~ ",
+        rhs_mu,
+        " | ",
+        rhs_sigma
+      )
     )
 
     ic_sorted <- find_best_family(
-      time  = full_selection_formula,
+      time = full_selection_formula,
       event = event,
-      data  = data,
-      family = families_list,   # NULL = all families
-      ic       = ic,
-      verbose  = verbose
+      data = data,
+      family = families_list,
+      ic = ic,
+      verbose = verbose
     )
 
-    best_string   <- names(ic_sorted)[1L]
-    best_name     <- names(available_survival_families())[
-      match(best_string, unlist(available_survival_families()))
+    best_string <- names(ic_sorted)[1L]
+
+    best_name <- names(available_survival_families())[
+      match(
+        best_string,
+        unlist(available_survival_families())
+      )
     ]
-    best_ic       <- unname(ic_sorted[1L])
-    ic_table_attr <- attr(ic_sorted, ".gamlss2_models")
+
+    best_ic <- unname(ic_sorted[1L])
+
+    ic_table_attr <- attr(
+      ic_sorted,
+      ".gamlss2_models"
+    )
 
     ic_table <- as.numeric(ic_sorted)
     names(ic_table) <- names(ic_sorted)
 
-    if (verbose) message(sprintf(
-      "\nStep 4: Best distribution selected: %s (%s = %.4f).",
-      best_name, ic, best_ic
-    ))
+    if (verbose) {
+      message(sprintf(
+        "\nStep 4: Best distribution selected: %s (%s = %.4f).",
+        best_name,
+        ic,
+        best_ic
+      ))
+    }
   }
+
+  best_string_internal <- .normalize_family_code(best_string)
 
   # Fit model
   intercept_only <- identical(mu.formula, ~1) && identical(sigma.formula, ~1)
@@ -301,7 +343,7 @@ autoSurv <- function(time = time ~ 1 | 1,
       paste0("survival::Surv(", lhs, ", .event) ~ ", rhs_mu, " | ", rhs_sigma)
     )
 
-    cens_fam <- .make_censored_family(best_string)
+    cens_fam <- .make_censored_family(best_string_internal)
 
     best_model <- tryCatch({
       invisible(utils::capture.output(
@@ -322,7 +364,7 @@ autoSurv <- function(time = time ~ 1 | 1,
 
   best_model <- .add_quantile_function(
     best_model,
-    best_string
+    best_string_internal
   )
 
 

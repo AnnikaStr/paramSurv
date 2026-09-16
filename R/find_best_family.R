@@ -272,7 +272,8 @@ find_best_family <- function(
 
   for (i in seq_along(fam_strings)) {
 
-    fs <- fam_strings[i]
+    fs <- fam_strings[i]                  # public code, e.g. "LOGLO"
+    fs_internal <- .normalize_family_code(fs)  # internal code, e.g. "LO"
     fname <- fam_names[i]
 
     if (verbose) {
@@ -285,7 +286,7 @@ find_best_family <- function(
       )
     }
 
-    fam_obj <- .make_censored_family(fs)
+    fam_obj <- .make_censored_family(fs_internal)
 
     if (is.null(fam_obj)) {
       next
