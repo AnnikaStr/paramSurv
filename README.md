@@ -3,6 +3,11 @@
 
 ## Installation
 
+Since easySurv builds on gamlss2, the development version of gamlss2 should be installed first:
+```r
+install.packages("gamlss2",  repos = c("https://gamlss-dev.R-universe.dev","https://cloud.r-project.org"))
+```
+
 The development version can be installed from GitHub:
 
 ```r
