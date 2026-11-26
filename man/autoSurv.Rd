@@ -11,7 +11,7 @@ autoSurv(
   data,
   family = NULL,
   ic = c("AIC", "BIC"),
-  verbose = TRUE,
+  verbose = FALSE,
   ...
 )
 }

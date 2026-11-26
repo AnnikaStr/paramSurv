@@ -11,7 +11,7 @@ find_best_family(
   data = NULL,
   family = NULL,
   ic = c("AIC", "BIC"),
-  verbose = TRUE,
+  verbose = FALSE,
   ...
 )
 }
