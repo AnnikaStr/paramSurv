@@ -19,28 +19,6 @@
     inherits = FALSE
   )
 
-  # Create an environment in which cens() can find the family by name
-  cens_env <- new.env(
-    parent = environment(gamlss.cens::cens)
-  )
-
-  assign(
-    family,
-    family_fun,
-    envir = cens_env
-  )
-
-  # Work with a local copy of cens() whose enclosing environment
-  # contains the requested family
-  cens_fun <- gamlss.cens::cens
-  environment(cens_fun) <- cens_env
-
-  family_fun_cens <- cens_fun(
-    family,
-    type = "right",
-    local = FALSE
-  )
-
-  family_fun_cens()
-
+  # Create right-censored family using gamlss2
+  gamlss2::censor_family(family_fun)
 }

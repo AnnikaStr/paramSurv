@@ -145,69 +145,10 @@ summary.autoSurv <- function(object, ...) {
   # --- Parse coefficients from summary output
   lines <- capture.output(summary(m))
 
-  parse_coef_block <- function(par_prefix) {
-    # gamlss2 prefixes rows with e.g. "mu.", "sigma."
-    coef_lines <- grep(
-      sprintf("^\\s*%s\\.", par_prefix),
-      lines, value = TRUE
-    )
-    if (length(coef_lines) == 0) return(NULL)
-    do.call(rbind, lapply(coef_lines, function(l) {
-      parts <- strsplit(trimws(l), "\\s+")[[1]]
-      parts <- parts[!grepl("^[*.]+$", parts)]
-      term  <- sub(sprintf("^%s\\.", par_prefix), "", parts[1])
-      if (grepl("^(s|pb|ps|cs|lo|re|random)\\s*\\(", term)) {
-        return(NULL)
-      }
-      pval  <- suppressWarnings(as.numeric(parts[5]))
-      if (is.na(pval) && length(parts) >= 5 && grepl("<", parts[5])) pval <- 0
-      data.frame(
-        Term     = term,
-        Estimate = as.numeric(parts[2]),
-        SE       = as.numeric(parts[3]),
-        t        = as.numeric(parts[4]),
-        p        = pval,
-        stringsAsFactors = FALSE
-      )
-    }))
-  }
+  coef_df <- .get_coefficient_table(m)
 
-  parse_smooth_terms <- function() {
-    smooth_start <- grep("^Smooth terms:", lines)
 
-    if (length(smooth_start) == 0L) {
-      return(NULL)
-    }
 
-    smooth_lines <- lines[(smooth_start + 1L):length(lines)]
-
-    # stop at next separator
-    stop_idx <- grep("^\\*[-]+", smooth_lines)
-
-    if (length(stop_idx) > 0L) {
-      smooth_lines <- smooth_lines[seq_len(stop_idx[1L] - 1L)]
-    }
-
-    smooth_lines <- trimws(smooth_lines)
-    smooth_lines <- smooth_lines[nzchar(smooth_lines)]
-
-    if (length(smooth_lines) < 2L) {
-      return(NULL)
-    }
-
-    terms <- strsplit(smooth_lines[1L], "\\s+")[[1]]
-    edf   <- strsplit(smooth_lines[2L], "\\s+")[[1]]
-
-    if (edf[1L] == "edf") {
-      edf <- edf[-1L]
-    }
-
-    data.frame(
-      Term = terms,
-      EDF = as.numeric(edf),
-      stringsAsFactors = FALSE
-    )
-  }
   co      <- m$coefficients
   params  <- names(co)  # e.g. c("mu", "sigma")
 
@@ -230,7 +171,11 @@ summary.autoSurv <- function(object, ...) {
   cat(rule, "\n", sep = "")
 
   for (par in params) {
-    d <- parse_coef_block(par)
+    d <- coef_df[
+      coef_df$Component == toupper(par),
+      c("Term", "Estimate", "SE", "t", "p"),
+      drop = FALSE
+    ]
     if (is.null(d)) next
 
     cat(sprintf("\n  %s parameter\n", tools::toTitleCase(par)))
@@ -254,7 +199,7 @@ summary.autoSurv <- function(object, ...) {
   cat("\n")
   cat("  Signif. codes: 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n")
 
-  smooths <- parse_smooth_terms()
+  smooths <- .parse_smooth_terms(m)
 
   if (!is.null(smooths)) {
 
@@ -325,85 +270,14 @@ coef.autoSurv <- function(object,
 
   # -------------------------------------------------------------------------
   # Extract coefficients and covariance matrix directly
-  est <- stats::coef(m)
-
-  V <- if (!is.null(object$vcov)) {
-    object$vcov
-  } else {
-    stats::vcov(m)
-  }
-
-  if (is.null(names(est))) {
-    stop("Model coefficients do not have names.", call. = FALSE)
-  }
-
-  if (is.null(rownames(V))) {
-    stop(
-      "The variance-covariance matrix does not have row names.",
-      call. = FALSE
-    )
-  }
-
-  missing_coef <- setdiff(names(est), rownames(V))
-
-  if (length(missing_coef) > 0L) {
-    stop(
-      "The following coefficients are missing from the ",
-      "variance-covariance matrix: ",
-      paste(missing_coef, collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  # Ensure identical order
-  V <- V[names(est), names(est), drop = FALSE]
-
-  se   <- sqrt(diag(V))
-  zval <- est / se
-  pval <- 2 * stats::pnorm(abs(zval), lower.tail = FALSE)
-
-  # Names are expected to look like:
-  # mu.p.(Intercept)
-  # mu.p.logNumber
-  # sigma.p.(Intercept)
-
-  has_parameter_prefix <- grepl("\\.p\\.", names(est))
-
-  if (!all(has_parameter_prefix)) {
-    stop(
-      "Unexpected coefficient names: ",
-      paste(names(est)[!has_parameter_prefix], collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  component <- sub("\\.p\\..*$", "", names(est))
-  term      <- sub("^.*?\\.p\\.", "", names(est))
-
-  df <- data.frame(
-    Component = toupper(component),
-    Term      = term,
-    Estimate  = unname(as.numeric(est)),
-    SE        = unname(as.numeric(se)),
-    z         = unname(as.numeric(zval)),
-    p         = unname(as.numeric(pval)),
-    stringsAsFactors = FALSE
-  )
+  df <- .get_coefficient_table(m)
 
   # Extract smooth terms
   smooth_df <- .parse_smooth_terms(m)
 
   if (!is.null(smooth_df)) {
-
-    smooth_df$Component <- toupper(
-      sub("\\..*$", "", smooth_df$Term)
-    )
-
-    smooth_df$Term <- sub(
-      "^[^.]+\\.",
-      "",
-      smooth_df$Term
-    )
+    smooth_df$Component <- toupper(sub("\\..*$", "", smooth_df$Term))
+    smooth_df$Term <- sub("^[^.]+\\.", "", smooth_df$Term)
   }
 
   # Select one distributional parameter
@@ -413,14 +287,7 @@ coef.autoSurv <- function(object,
     available <- unique(tolower(df$Component))
 
     if (!what %in% available) {
-      stop(
-        sprintf(
-          "No coefficients found for '%s'. Available: %s",
-          what,
-          paste(available, collapse = ", ")
-        ),
-        call. = FALSE
-      )
+      stop(sprintf("No coefficients found for '%s'. Available: %s", what, paste(available, collapse = ", ")),call. = FALSE)
     }
 
     df <- df[
@@ -430,8 +297,7 @@ coef.autoSurv <- function(object,
     ]
 
     if (!is.null(smooth_df)) {
-      smooth_df <- smooth_df[
-        tolower(smooth_df$Component) == what,
+      smooth_df <- smooth_df[tolower(smooth_df$Component) == what,
         ,
         drop = FALSE
       ]
@@ -440,20 +306,15 @@ coef.autoSurv <- function(object,
 
   # Formatting helpers
   fmt_p <- function(x) {
-    ifelse(
-      is.na(x),
-      "-",
+    ifelse(is.na(x),"-",
       ifelse(
-        x < 0.001,
-        "<0.001",
-        formatC(x, digits = 3, format = "f")
+        x < 0.001,"<0.001", formatC(x, digits = 3, format = "f")
       )
     )
   }
 
   significance <- function(x) {
-    ifelse(
-      is.na(x), "",
+    ifelse( is.na(x), "",
       ifelse(
         x < 0.001, "***",
         ifelse(
@@ -471,15 +332,10 @@ coef.autoSurv <- function(object,
 
   # Console output
   if (!isTRUE(print) && !isTRUE(export)) {
-
     for (par in unique(df$Component)) {
-
       d <- df[df$Component == par, , drop = FALSE]
 
-      cat(sprintf(
-        "\n  %s parameter\n",
-        tools::toTitleCase(tolower(par))
-      ))
+      cat(sprintf("\n  %s parameter\n",tools::toTitleCase(tolower(par))))
 
       cat("  ", strrep("\u2500", 72), "\n", sep = "")
 
@@ -488,7 +344,7 @@ coef.autoSurv <- function(object,
         "Term",
         "Estimate",
         "Std.Error",
-        "z",
+        "t",
         "p-value"
       ))
 
@@ -503,7 +359,7 @@ coef.autoSurv <- function(object,
           r$Term,
           r$Estimate,
           r$SE,
-          r$z,
+          r$t,
           fmt_p(r$p),
           significance(r$p)
         ))
@@ -577,7 +433,7 @@ coef.autoSurv <- function(object,
         )
       ) |>
       gt::fmt_number(
-        columns = c("Estimate", "SE", "z"),
+        columns = c("Estimate", "SE", "t"),
         decimals = 4
       ) |>
       gt::fmt(
@@ -589,7 +445,7 @@ coef.autoSurv <- function(object,
           Term         = "Term",
           Estimate     = "Estimate",
           SE           = "Std. Error",
-          z            = "z value",
+          t            = "t value",
           p            = "p-value",
           Significance = ""
         )
@@ -655,10 +511,7 @@ coef.autoSurv <- function(object,
 
     # Combine tables
     if (!is.null(tbl_smooth)) {
-      tbl_out <- gt::gt_group(
-        tbl_coef,
-        tbl_smooth
-      )
+      tbl_out <- gt::gt_group(tbl_coef,tbl_smooth)
     } else {
       tbl_out <- tbl_coef
     }
@@ -672,10 +525,7 @@ coef.autoSurv <- function(object,
     # Word export
     if (isTRUE(export)) {
 
-      timestamp <- format(
-        Sys.time(),
-        "%Y%m%d_%H%M%S"
-      )
+      timestamp <- format(Sys.time(),"%Y%m%d_%H%M%S")
 
       filename <- paste0(
         "coefficients_",
