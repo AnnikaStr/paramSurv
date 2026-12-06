@@ -384,6 +384,8 @@ autoSurv <- function(time = time ~ 1 | 1,
     }
   }
 
+
+
   result <- structure(
     list(
       best_model   = best_model,
@@ -393,7 +395,6 @@ autoSurv <- function(time = time ~ 1 | 1,
       ic_table     = ic_table,
       ic           = ic,
       n            = nrow(data),
-      vcov         = stats::vcov(best_model, method = "numeric"),
       pct_censored = pct_censored,
       mu_formula    = rhs_mu,
       sigma_formula = rhs_sigma,

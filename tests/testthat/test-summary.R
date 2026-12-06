@@ -29,7 +29,7 @@ test_that("summary handles smooth terms", {
   d <- surv_data()
 
   mod <- autoSurv(
-    time ~ age + s(age),
+    time ~ group + s(age),
     event = status,
     data = d,
     family = "WEI3",
@@ -38,6 +38,5 @@ test_that("summary handles smooth terms", {
 
   expect_no_error(summary(mod))
 })
-
 
 

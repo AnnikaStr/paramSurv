@@ -148,7 +148,6 @@ summary.autoSurv <- function(object, ...) {
   coef_df <- .get_coefficient_table(m)
 
 
-
   co      <- m$coefficients
   params  <- names(co)  # e.g. c("mu", "sigma")
 
@@ -908,7 +907,19 @@ get_median <- function(object,
 
   m         <- object$best_model
   fam       <- object$best_family
-  V_hat     <- object$vcov
+
+  V_hat <- tryCatch(
+    stats::vcov(object$best_model, method = "numeric"),
+    error = function(e) {
+      stop(
+        "The covariance matrix could not be calculated. ",
+        "Simulation-based confidence intervals are not available. ",
+        "Original error: ", conditionMessage(e),
+        call. = FALSE
+      )
+    }
+  )
+
   data_used <- if (is.null(newdata)) object$data else newdata
 
   if (is.null(data_used)) {
@@ -1032,25 +1043,12 @@ get_median <- function(object,
       )
     }
 
-    beta_mu <- beta[
-      seq_len(n_mu)
-    ]
+    beta_mu <- beta[seq_len(n_mu)]
+    beta_sigma <- beta[n_mu + seq_len(n_sigma)]
 
-    beta_sigma <- beta[
-      n_mu + seq_len(n_sigma)
-    ]
+    mu <- inv_mu(as.numeric(X_mu %*% beta_mu))
 
-    mu <- inv_mu(
-      as.numeric(
-        X_mu %*% beta_mu
-      )
-    )
-
-    sigma <- inv_sigma(
-      as.numeric(
-        X_sigma %*% beta_sigma
-      )
-    )
+    sigma <- inv_sigma( as.numeric(X_sigma %*% beta_sigma))
 
     median_fn(
       mu,

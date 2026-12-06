@@ -27,7 +27,7 @@ test_that("predict returns predictions for new data", {
     group = factor(c("A", "B"), levels = levels(d$group))
   )
 
-  pred <- predict(mod, newdata = new_dat)
+  pred <- predict(mod, newdata = new_dat, type = "parameter")
 
   expect_true(is.list(pred))
   expect_true(all(c("mu", "sigma") %in% names(pred)))
@@ -55,7 +55,7 @@ test_that("predict handles covariate-dependent sigma", {
     group = factor(c("A", "B"), levels = levels(d$group))
   )
 
-  pred <- predict(mod, newdata = new_dat)
+  pred <- predict(mod, newdata = new_dat, type = "parameter")
 
   expect_length(pred$mu, 2)
   expect_length(pred$sigma, 2)
