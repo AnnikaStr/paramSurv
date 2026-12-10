@@ -11,11 +11,7 @@ install.packages("gamlss2",  repos = c("https://gamlss-dev.R-universe.dev","http
 The development version can be installed from GitHub:
 
 ```r
-install.packages(c("usethis", "gitcreds", "remotes"))
-
-usethis::create_github_token()
-gitcreds::gitcreds_set()
-
+install.packages("remotes")
 remotes::install_github("AnnikaStr/paramSurv")
 ```
 
