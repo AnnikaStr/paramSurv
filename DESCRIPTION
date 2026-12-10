@@ -1,5 +1,5 @@
-Package: easySurv
-Title: Automatic Parametric Survival Modelling via GAMLSS
+Package: paramSurv
+Title: Parametric Survival Modelling via GAMLSS
 Version: 0.1.0
 Authors@R: 
     person( "Annika", "Strömer", 

@@ -1,22 +1,22 @@
 # ------------------------------------------------------------------------------
-#' Print an autoSurv Model
+#' Print an paramSurv Model
 #'
-#' Displays a compact summary of a fitted \code{autoSurv} model, including
+#' Displays a compact summary of a fitted \code{paramSurv} model, including
 #' the selected family, link functions, fit statistics, and next steps.
 #'
-#' @param x An object of class \code{"autoSurv"}.
+#' @param x An object of class \code{"paramSurv"}.
 #' @param ... Additional arguments.
 #'
 #' @return Invisibly returns \code{x}.
 #'
 #' @examples
 #' \dontrun{
-#' fit <- autoSurv(time ~ age, event = status - 1, data = lung)
+#' fit <- paramSurv(time ~ age, event = status - 1, data = lung)
 #' print(fit)   # or simply: fit
 #' }
 #'
 #' @export
-print.autoSurv <- function(x, ...) {
+print.paramSurv <- function(x, ...) {
   m        <- x$best_model
   ic_label <- if (!is.null(x$ic)) x$ic else "AIC"
   width    <- 54L
@@ -52,7 +52,7 @@ print.autoSurv <- function(x, ...) {
 
   cat("\n")
   cat(rule, "\n", sep = "")
-  cat("  easySurv \u2022 Parametric Survival Model\n")
+  cat("  paramSurv \u2022 Parametric Survival Model\n")
   cat(rule, "\n", sep = "")
   cat(sprintf("  Family        : %s\n", x$best_name))
   if (!is.null(x$ic_table))
@@ -89,24 +89,24 @@ print.autoSurv <- function(x, ...) {
 
 
 # ------------------------------------------------------------------------------
-#' Summarise an autoSurv Model
+#' Summarise an paramSurv Model
 #'
-#' Prints a detailed summary of a fitted \code{autoSurv} model, including
+#' Prints a detailed summary of a fitted \code{paramSurv} model, including
 #' fit statistics and coefficient tables for all distributional parameters.
 #'
-#' @param object An object of class \code{"autoSurv"}.
+#' @param object An object of class \code{"paramSurv"}.
 #' @param ... Additional arguments.
 #'
 #' @return Invisibly returns \code{object}.
 #'
 #' @examples
 #' \dontrun{
-#' fit <- autoSurv(time ~ age, event = status - 1, data = lung)
+#' fit <- paramSurv(time ~ age, event = status - 1, data = lung)
 #' summary(fit)
 #' }
 #'
 #' @export
-summary.autoSurv <- function(object, ...) {
+summary.paramSurv <- function(object, ...) {
   m     <- object$best_model
   width <- 54L
   rule  <- strrep("\u2500", width)
@@ -153,7 +153,7 @@ summary.autoSurv <- function(object, ...) {
 
   # --- Print header ---
   cat("\n", rule, "\n", sep = "")
-  cat("  easySurv \u2022 Summary\n")
+  cat("  paramSurv \u2022 Summary\n")
   cat(rule, "\n", sep = "")
   cat(sprintf("  Family        : %s\n", object$best_name))
   if (!is.null(links))
@@ -231,11 +231,11 @@ summary.autoSurv <- function(object, ...) {
 
 
 # ------------------------------------------------------------------------------
-#' Coefficients of an autoSurv Model
+#' Coefficients of an paramSurv Model
 #'
-#' Extracts and displays parameter estimates for a fitted \code{autoSurv} model.
+#' Extracts and displays parameter estimates for a fitted \code{paramSurv} model.
 #'
-#' @param object An object of class \code{"autoSurv"}.
+#' @param object An object of class \code{"paramSurv"}.
 #' @param what Character string specifying which parameter to extract
 #'   (e.g. \code{"mu"} or \code{"sigma"}). If \code{NULL} (default),
 #'   all parameters are returned.
@@ -250,7 +250,7 @@ summary.autoSurv <- function(object, ...) {
 #'
 #' @examples
 #' \dontrun{
-#' fit <- autoSurv(time ~ age, event = status - 1, data = lung)
+#' fit <- paramSurv(time ~ age, event = status - 1, data = lung)
 #'
 #' coef(fit)                          # console output
 #' coef(fit, print = TRUE)            # Viewer table
@@ -259,7 +259,7 @@ summary.autoSurv <- function(object, ...) {
 #' }
 #'
 #' @export
-coef.autoSurv <- function(object,
+coef.paramSurv <- function(object,
                           what = NULL,
                           print = FALSE,
                           export = FALSE,
@@ -559,12 +559,12 @@ coef.autoSurv <- function(object,
 
 
 # ------------------------------------------------------------------------------
-#' Plot an autoSurv Model
+#' Plot an paramSurv Model
 #'
 #' Produces effect or residual diagnostic plots for a fitted
-#' \code{autoSurv} model using the underlying \code{gamlss2} plot method.
+#' \code{paramSurv} model using the underlying \code{gamlss2} plot method.
 #'
-#' @param x An object of class \code{"autoSurv"}.
+#' @param x An object of class \code{"paramSurv"}.
 #' @param parameter Character or integer specifying the distributional
 #'   parameter for which the plot should be produced.
 #' @param which Type of plot. Available options are \code{"effects"},
@@ -581,7 +581,7 @@ coef.autoSurv <- function(object,
 #' @return Called for its side effect (plots). Returns invisibly.
 #'
 #' @export
-plot.autoSurv <- function(x,
+plot.paramSurv <- function(x,
                           parameter = NULL,
                           which = "effects",
                           terms = NULL,
@@ -602,12 +602,12 @@ plot.autoSurv <- function(x,
 
 
 # ------------------------------------------------------------------------------
-#' Predict from an autoSurv Model
+#' Predict from an paramSurv Model
 #'
-#' Obtains predictions from a fitted \code{autoSurv} model using the
+#' Obtains predictions from a fitted \code{paramSurv} model using the
 #' underlying \code{gamlss2} model.
 #'
-#' @param object An object of class \code{"autoSurv"}.
+#' @param object An object of class \code{"paramSurv"}.
 #' @param newdata Optional data frame containing new observations for which
 #'   predictions should be obtained.
 #' @param ... Additional arguments passed to the underlying
@@ -616,7 +616,7 @@ plot.autoSurv <- function(x,
 #' @return Predicted distributional parameters for the supplied observations.
 #'
 #' @export
-predict.autoSurv <- function(object, newdata = NULL, ...) {
+predict.paramSurv <- function(object, newdata = NULL, ...) {
   stats::predict(
     object$best_model,
     newdata = newdata,
@@ -819,7 +819,7 @@ plot_km <- function(time             = time ~ 1 | 1,
 #' Predicted Median Survival by Categorical Covariate Levels
 #'
 #' Computes predicted median survival times for categorical covariates
-#' from a fitted \code{autoSurv} model.
+#' from a fitted \code{paramSurv} model.
 #'
 #' For each level of a categorical covariate, predicted median survival
 #' times are obtained by averaging over the observed values of any additional
@@ -827,7 +827,7 @@ plot_km <- function(time             = time ~ 1 | 1,
 #' asymptotic multivariate normal distribution of the estimated model
 #' coefficients, following King, Tomz, and Wittenberg (2000).
 #'
-#' @param object An object of class \code{"autoSurv"}.
+#' @param object An object of class \code{"paramSurv"}.
 #' @param variables Optional character vector specifying the categorical
 #'   variables to evaluate. If \code{NULL}, all factor, character, and logical
 #'   variables in the location (\code{mu}) model are used.
@@ -863,7 +863,7 @@ plot_km <- function(time             = time ~ 1 | 1,
 #'
 #' AB <- surv_data(1000)
 #'
-#' mod2 <- autoSurv(
+#' mod2 <- paramSurv(
 #'   time ~ age + group,
 #'   event = status,
 #'   data = AB
@@ -1396,11 +1396,11 @@ get_median <- function(object,
 
 #' Print family comparison
 #'
-#' @param x An object of class \code{"easySurv_ic_table"}.
+#' @param x An object of class \code{"paramSurv_ic_table"}.
 #' @param ... Additional arguments.
 #'
 #' @export
-print.easySurv_ic_table <- function(x, ...) {
+print.paramSurv_ic_table <- function(x, ...) {
 
   ic <- attr(x, "ic")
   fam_names <- attr(x, "family_names")

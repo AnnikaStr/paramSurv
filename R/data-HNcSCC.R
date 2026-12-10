@@ -2,7 +2,7 @@
 #'
 #' A simulated dataset representing patients with head and neck cutaneous
 #' squamous cell carcinoma (HNcSCC), used to illustrate multivariable
-#' parametric survival modelling with \code{easySurv}.
+#' parametric survival modelling with \code{paramSurv}.
 #'
 #' @format A data frame with 370 rows and the following variables:
 #' \describe{

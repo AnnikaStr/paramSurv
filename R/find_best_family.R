@@ -25,9 +25,9 @@
 #'
 #' @return A named numeric vector of IC values sorted ascending (best first).
 #'   Fitted models are stored as attribute \code{".gamlss2_models"} for
-#'   internal use by \code{autoSurv()}.
+#'   internal use by \code{paramSurv()}.
 #'
-#' @seealso \code{\link{autoSurv}}, \code{\link{available_survival_families}}
+#' @seealso \code{\link{paramSurv}}, \code{\link{available_survival_families}}
 #'
 #' @examples
 #' \dontrun{
@@ -359,7 +359,7 @@ find_best_family <- function(
   attr(ic_sorted, "family_strings") <- fam_strings
 
   class(ic_sorted) <- c(
-    "easySurv_ic_table",
+    "paramSurv_ic_table",
     class(ic_sorted)
   )
 

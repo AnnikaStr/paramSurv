@@ -1,4 +1,4 @@
-# tests/testthat/test-autoSurv.R
+# tests/testthat/test-paramSurv.R
 
 surv_data <- function(n = 100, seed = 42) {
   set.seed(seed)
@@ -11,11 +11,11 @@ surv_data <- function(n = 100, seed = 42) {
 }
 
 
-test_that("autoSurv returns expected object structure", {
+test_that("paramSurv returns expected object structure", {
   d <- surv_data()
 
   mod <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ age + group,
       event = status,
       data = d,
@@ -23,7 +23,7 @@ test_that("autoSurv returns expected object structure", {
     )
   )
 
-  expect_s3_class(mod, "autoSurv")
+  expect_s3_class(mod, "paramSurv")
   expect_equal(mod$n, nrow(d))
   expect_true(is.character(mod$best_family))
   expect_true(is.character(mod$best_name))
@@ -37,7 +37,7 @@ test_that("event can be supplied as column name or vector", {
   d <- surv_data()
 
   mod1 <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ age,
       event = status,
       data = d,
@@ -47,7 +47,7 @@ test_that("event can be supplied as column name or vector", {
   )
 
   mod2 <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ age,
       event = d$status,
       data = d,
@@ -65,7 +65,7 @@ test_that("single family skips automatic selection", {
   d <- surv_data()
 
   mod <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ age,
       event = status,
       data = d,
@@ -85,7 +85,7 @@ test_that("BIC can be used for family selection", {
   d <- surv_data()
 
   mod <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ 1,
       event = status,
       data = d,
@@ -104,7 +104,7 @@ test_that("sigma covariates can be specified separately", {
   d <- surv_data()
 
   mod <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ age,
       sigma.formula = ~ group,
       event = status,
@@ -123,7 +123,7 @@ test_that("pipe syntax can be used for sigma model", {
   d <- surv_data()
 
   mod <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ age | group,
       event = status,
       data = d,
@@ -141,7 +141,7 @@ test_that("invalid input generates informative errors", {
   d <- surv_data()
 
   expect_error(
-    autoSurv(
+    paramSurv(
       ~ age,
       event = status,
       data = d,
@@ -151,7 +151,7 @@ test_that("invalid input generates informative errors", {
   )
 
   expect_error(
-    autoSurv(
+    paramSurv(
       time ~ age + sex,
       event = status,
       data = d,
@@ -164,7 +164,7 @@ test_that("invalid input generates informative errors", {
   d_bad_time$time[1] <- -1
 
   expect_error(
-    autoSurv(
+    paramSurv(
       time ~ 1,
       event = status,
       data = d_bad_time,
@@ -177,7 +177,7 @@ test_that("invalid input generates informative errors", {
   d_bad_status$status[1] <- 2
 
   expect_error(
-    autoSurv(
+    paramSurv(
       time ~ 1,
       event = status,
       data = d_bad_status,
@@ -193,7 +193,7 @@ test_that("all-censored data are rejected", {
   d$status <- 0
 
   expect_error(
-    autoSurv(
+    paramSurv(
       time ~ 1,
       event = status,
       data = d,
@@ -208,7 +208,7 @@ test_that("unknown family is rejected", {
   d <- surv_data()
 
   expect_error(
-    autoSurv(
+    paramSurv(
       time ~ 1,
       event = status,
       data = d,
@@ -224,7 +224,7 @@ test_that("subset of candidate families can be used", {
   d <- surv_data()
 
   mod <- suppressMessages(
-    autoSurv(
+    paramSurv(
       time ~ 1,
       event = status,
       data = d,

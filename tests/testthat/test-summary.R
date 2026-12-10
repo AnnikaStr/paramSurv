@@ -13,7 +13,7 @@ surv_data <- function(n = 100, seed = 42) {
 test_that("summary works for linear effects", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -28,7 +28,7 @@ test_that("summary works for linear effects", {
 test_that("summary handles smooth terms", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ group + s(age),
     event = status,
     data = d,

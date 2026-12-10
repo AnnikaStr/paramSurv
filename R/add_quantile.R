@@ -3,11 +3,11 @@
   family_env <- if (
     exists(
       paste0("q", family),
-      envir = asNamespace("easySurv"),
+      envir = asNamespace("paramSurv"),
       inherits = FALSE
     )
   ) {
-    asNamespace("easySurv")
+    asNamespace("paramSurv")
   } else {
     asNamespace("gamlss.dist")
   }

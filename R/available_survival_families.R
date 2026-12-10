@@ -5,7 +5,7 @@
 #' @examples
 #' available_survival_families()
 #'
-#' @importFrom gamlss.dist WEI3 LOGNO2 LOGLO GA IG BCTo GIG
+#' @importFrom gamlss.dist WEI3 LOGNO2 LO GA IG BCTo GIG
 #' @export
 available_survival_families <- function() {
   list(

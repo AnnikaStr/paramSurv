@@ -14,7 +14,7 @@ surv_data <- function(n = 100, seed = 42) {
 test_that("get_median returns expected output", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -36,7 +36,7 @@ test_that("get_median returns expected output", {
 test_that("get_median point estimate is independent of simulation settings", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -65,7 +65,7 @@ test_that("get_median point estimate is independent of simulation settings", {
 test_that("get_median is reproducible with fixed seed", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ group,
     event = status,
     data = d,

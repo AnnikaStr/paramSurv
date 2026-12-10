@@ -23,7 +23,7 @@ HNcSCC
 \description{
 A simulated dataset representing patients with head and neck cutaneous
 squamous cell carcinoma (HNcSCC), used to illustrate multivariable
-parametric survival modelling with \code{easySurv}.
+parametric survival modelling with \code{paramSurv}.
 }
 \references{
 Heller, G. Z. (2024).

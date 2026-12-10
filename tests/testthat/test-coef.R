@@ -11,10 +11,10 @@ surv_data <- function(n = 100, seed = 42) {
 }
 
 
-test_that("coef works for autoSurv objects", {
+test_that("coef works for paramSurv objects", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -29,7 +29,7 @@ test_that("coef works for autoSurv objects", {
 test_that("coef can extract mu coefficients", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -46,7 +46,7 @@ test_that("coef can extract mu coefficients", {
 test_that("coef can extract sigma coefficients", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -63,7 +63,7 @@ test_that("coef can extract sigma coefficients", {
 test_that("coef handles sigma covariates", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age,
     sigma.formula = ~ group,
     event = status,

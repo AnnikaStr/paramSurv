@@ -7,6 +7,6 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
-library(easySurv)
+library(paramSurv)
 
-test_check("easySurv")
+test_check("paramSurv")

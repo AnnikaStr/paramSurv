@@ -45,7 +45,7 @@ from \code{available_survival_families()}.}
 \value{
 A named numeric vector of IC values sorted ascending (best first).
 Fitted models are stored as attribute \code{".gamlss2_models"} for
-internal use by \code{autoSurv()}.
+internal use by \code{paramSurv()}.
 }
 \description{
 Fits a set of parametric survival distributions using the supplied model
@@ -81,5 +81,5 @@ available_survival_families()
 
 }
 \seealso{
-\code{\link{autoSurv}}, \code{\link{available_survival_families}}
+\code{\link{paramSurv}}, \code{\link{available_survival_families}}
 }

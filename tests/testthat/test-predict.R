@@ -14,7 +14,7 @@ surv_data <- function(n = 100, seed = 42) {
 test_that("predict returns predictions for new data", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age + group,
     event = status,
     data = d,
@@ -41,7 +41,7 @@ test_that("predict returns predictions for new data", {
 test_that("predict handles covariate-dependent sigma", {
   d <- surv_data()
 
-  mod <- autoSurv(
+  mod <- paramSurv(
     time ~ age,
     sigma.formula = ~ group,
     event = status,

@@ -1,4 +1,4 @@
-#' Automatic Parametric Survival Model Fitting
+#' Parametric Survival Model Fitting via GAMLSS
 #'
 #' Fits parametric survival models for right-censored data using
 #' \code{gamlss2}. Separate predictor specifications can be supplied for
@@ -32,24 +32,24 @@
 #' Applied only to the final model fit, not during distribution selection.
 #'
 #' @section Distribution selection:
-#' If multiple candidate families are supplied, \code{autoSurv()} compares
+#' If multiple candidate families are supplied, \code{paramSurv()} compares
 #' them using the full model specification provided in \code{formula} and
 #' selects the family with the lowest AIC or BIC.
 #'
 #' For family selection based on a different model specification, for example
 #' an intercept-only model, use \code{find_best_family()} directly and pass the
-#' selected family to \code{autoSurv()} via the \code{family} argument.
+#' selected family to \code{paramSurv()} via the \code{family} argument.
 #'
 #' The AIC/BIC values for all tested families are stored in \code{fit$ic_table}
 #' as a named numeric vector sorted in ascending order.
 #'
-#' @return An object of class \code{"autoSurv"}. Use \code{coef()},
+#' @return An object of class \code{"paramSurv"}. Use \code{coef()},
 #'   \code{summary()}, and \code{plot()} for results.
 #'
 #'
 #' @examples
 #' \dontrun{
-#' fit <- autoSurv(time ~ age, event = status - 1, data = lung)
+#' fit <- paramSurv(time ~ age, event = status - 1, data = lung)
 #'
 #' # View IC table for all tested families
 #' fit$ic_table
@@ -59,29 +59,29 @@
 #' \dontrun{
 #' library(survival)
 #'
-#' # Automatic distribution selection, intercept-only
-#' fit1 <- autoSurv(time ~ 1, event = status - 1, data = lung)
+#' # distribution selection, intercept-only
+#' fit1 <- paramSurv(time ~ 1, event = status - 1, data = lung)
 #'
 #' summary(fit1)
 #' plot(fit1)
 #'
 #' # With covariates on mu
-#' fit2 <- autoSurv(time ~ age + sex, event = status - 1, data = lung)
+#' fit2 <- paramSurv(time ~ age + sex, event = status - 1, data = lung)
 #'
 #' coef(fit2)
 #'
 #' # With covariates on both mu and sigma
-#' fit3 <- autoSurv(time ~ age + sex, sigma.formula = ~ sex,
+#' fit3 <- paramSurv(time ~ age + sex, sigma.formula = ~ sex,
 #'                  event = status - 1, data = lung)
 #'
-#' # Fix a single family, skip selection
-#' fit4 <- autoSurv(time ~ age, event = status - 1,
+#' # Fit a model using a specific family
+#' fit4 <- paramSurv(time ~ age, event = status - 1,
 #'                  data = lung, family = "WEI3")
 #'
 #'  coef(fit4, print = T)
 #'
 #' # Restrict search to a subset of families
-#' fit5 <- autoSurv(time ~ 1, event = status - 1,
+#' fit5 <- paramSurv(time ~ 1, event = status - 1,
 #'                  data = lung, family = c("WEI3", "LOGNO2", "GA"))
 #'
 #' coef(fit5, print = T, export = T)
@@ -94,7 +94,7 @@
 #' @importFrom stats as.formula family plogis pnorm update
 #' @importFrom utils capture.output
 #' @export
-autoSurv <- function(time = time ~ 1 | 1,
+paramSurv <- function(time = time ~ 1 | 1,
                      sigma.formula = ~ 1,
                      event,
                      data,
@@ -155,7 +155,7 @@ autoSurv <- function(time = time ~ 1 | 1,
     stop("'event' must be a numeric, integer, or logical vector (0/1 or TRUE/FALSE).")
   }
 
-  if (verbose) message("=== autoSurv: Automatic Parametric Survival Modelling ===\n")
+  if (verbose) message("=== paramSurv: Automatic Parametric Survival Modelling ===\n")
 
   # Detect censoring
   if (sum(event == 1) == 0)
@@ -401,7 +401,7 @@ autoSurv <- function(time = time ~ 1 | 1,
       data         = data,
       call         = match.call()
     ),
-    class = "autoSurv"
+    class = "paramSurv"
   )
 
   if (verbose) {
